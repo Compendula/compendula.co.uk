@@ -3,17 +3,22 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Compendula — Coming soon</title>
-  <meta name="description" content="Compendula. Our new website is on its way.">
+  <title>Compendula — Data Cabling &amp; CCTV Installation</title>
+  <meta name="description" content="Compendula: data cabling and CCTV installation. Our new website is on its way.">
   <meta name="robots" content="noindex">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231f2a24'/%3E%3Ctext x='32' y='44' font-family='Georgia,serif' font-size='36' text-anchor='middle' fill='%23e9e2d0'%3EC%3C/text%3E%3C/svg%3E">
+  <meta name="theme-color" content="#070b12">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%23070b12'/%3E%3Cpath d='M44 20a16 16 0 1 0 0 24' fill='none' stroke='%2322d3ee' stroke-width='6' stroke-linecap='round'/%3E%3Ccircle cx='46' cy='32' r='4' fill='%2322d3ee'/%3E%3C/svg%3E">
   <style>
     :root {
-      --ink: #1f2a24;
-      --paper: #f4f0e6;
-      --muted: #6b7268;
-      --accent: #a5713a;
-      --rule: #d9d1bf;
+      --bg: #070b12;
+      --panel: rgba(13, 21, 33, .72);
+      --line: rgba(34, 211, 238, .14);
+      --text: #e6edf6;
+      --muted: #8b98ab;
+      --cyan: #22d3ee;
+      --green: #34d399;
+      --mono: ui-monospace, "SFMono-Regular", "Cascadia Code", "JetBrains Mono", Menlo, Consolas, monospace;
+      --sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     html, body { height: 100%; }
@@ -21,126 +26,234 @@
       min-height: 100vh;
       display: flex;
       flex-direction: column;
-      background: var(--paper);
-      color: var(--ink);
-      font-family: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, "Times New Roman", serif;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
       -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
     }
-    body::before {
-      content: "";
-      position: fixed; inset: 0;
-      pointer-events: none;
+
+    /* Grid + glow background */
+    .bg {
+      position: fixed; inset: 0; pointer-events: none; z-index: 0;
       background:
-        radial-gradient(ellipse at 15% 10%, rgba(165,113,58,.10), transparent 55%),
-        radial-gradient(ellipse at 90% 95%, rgba(31,42,36,.08), transparent 50%);
+        radial-gradient(ellipse 60% 50% at 50% 0%, rgba(34,211,238,.16), transparent 70%),
+        radial-gradient(ellipse 50% 40% at 100% 100%, rgba(52,211,153,.08), transparent 70%);
     }
+    .bg::before {
+      content: ""; position: absolute; inset: 0;
+      background-image:
+        linear-gradient(var(--line) 1px, transparent 1px),
+        linear-gradient(90deg, var(--line) 1px, transparent 1px);
+      background-size: 44px 44px;
+      mask-image: radial-gradient(ellipse 80% 70% at 50% 40%, #000 30%, transparent 80%);
+      -webkit-mask-image: radial-gradient(ellipse 80% 70% at 50% 40%, #000 30%, transparent 80%);
+    }
+    /* Network trace lines */
+    .bg svg { position: absolute; inset: 0; width: 100%; height: 100%; opacity: .55; }
+    .trace {
+      fill: none; stroke: var(--cyan); stroke-width: 1.2;
+      stroke-dasharray: 6 14;
+      animation: flow 6s linear infinite;
+    }
+    .trace.alt { stroke: var(--green); animation-duration: 9s; }
+    .node { fill: var(--cyan); }
+
     main {
+      position: relative; z-index: 1;
       flex: 1;
       display: grid;
       place-items: center;
-      padding: 3rem 1.5rem;
-      position: relative;
+      padding: 3rem 1.25rem;
     }
     .card {
-      max-width: 38rem;
       width: 100%;
+      max-width: 40rem;
+      padding: 2.75rem 2rem 2.5rem;
       text-align: center;
-      animation: rise .9s ease-out both;
-    }
-    .mark {
-      width: 4.5rem; height: 4.5rem;
-      margin: 0 auto 2rem;
-      border-radius: 50%;
-      border: 1px solid var(--ink);
-      display: grid; place-items: center;
-      font-size: 2.1rem;
-      font-style: italic;
+      background: var(--panel);
+      border: 1px solid rgba(34,211,238,.22);
+      border-radius: 18px;
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      box-shadow: 0 0 0 1px rgba(255,255,255,.02) inset, 0 30px 80px -20px rgba(0,0,0,.7), 0 0 60px -20px rgba(34,211,238,.35);
       position: relative;
+      animation: rise .8s ease-out both;
     }
-    .mark::after {
-      content: "";
-      position: absolute; inset: 5px;
-      border-radius: 50%;
-      border: 1px solid var(--rule);
+    /* Corner brackets */
+    .card::before, .card::after {
+      content: ""; position: absolute; width: 22px; height: 22px;
+      border: 2px solid var(--cyan);
     }
-    .eyebrow {
-      font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-      font-size: .75rem;
-      letter-spacing: .32em;
+    .card::before { top: -1px; left: -1px; border-right: 0; border-bottom: 0; border-top-left-radius: 18px; }
+    .card::after  { bottom: -1px; right: -1px; border-left: 0; border-top: 0; border-bottom-right-radius: 18px; }
+
+    .status {
+      display: inline-flex; align-items: center; gap: .55rem;
+      font-family: var(--mono);
+      font-size: .72rem;
+      letter-spacing: .18em;
       text-transform: uppercase;
-      color: var(--accent);
-      margin-bottom: 1rem;
+      color: var(--green);
+      padding: .4rem .85rem;
+      border: 1px solid rgba(52,211,153,.35);
+      border-radius: 999px;
+      background: rgba(52,211,153,.07);
+      margin-bottom: 1.75rem;
+    }
+    .dot {
+      width: 7px; height: 7px; border-radius: 50%;
+      background: var(--green);
+      box-shadow: 0 0 10px var(--green);
+      animation: pulse 1.6s ease-in-out infinite;
     }
     h1 {
-      font-weight: 400;
-      font-size: clamp(2.8rem, 9vw, 4.75rem);
-      letter-spacing: -.01em;
+      font-weight: 700;
+      font-size: clamp(2.6rem, 9vw, 4.4rem);
+      letter-spacing: -.03em;
       line-height: 1;
+      background: linear-gradient(180deg, #ffffff 30%, #9fb3c8);
+      -webkit-background-clip: text; background-clip: text;
+      color: transparent;
     }
-    .divider {
-      display: flex; align-items: center; gap: .9rem;
-      width: 11rem; margin: 2rem auto;
-      color: var(--accent);
+    h1 .accent { color: var(--cyan); -webkit-text-fill-color: var(--cyan); }
+    .tagline {
+      margin-top: 1rem;
+      font-family: var(--mono);
+      font-size: clamp(.85rem, 2.4vw, 1rem);
+      color: var(--cyan);
+      letter-spacing: .04em;
     }
-    .divider::before, .divider::after {
-      content: ""; flex: 1; height: 1px; background: var(--rule);
+    .tagline::before { content: "> "; color: var(--muted); }
+    .cursor {
+      display: inline-block; width: .55em; height: 1.05em;
+      background: var(--cyan); vertical-align: -0.15em; margin-left: .2em;
+      animation: blink 1s steps(1) infinite;
     }
-    .divider span { font-size: .8rem; }
-    p.lead {
-      font-size: clamp(1.1rem, 2.6vw, 1.3rem);
-      line-height: 1.6;
+    .services {
+      list-style: none;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+      gap: .75rem;
+      margin: 2rem 0 0;
+      text-align: left;
+    }
+    .services li {
+      display: flex; align-items: center; gap: .8rem;
+      padding: .9rem 1rem;
+      border: 1px solid rgba(255,255,255,.08);
+      border-radius: 12px;
+      background: rgba(255,255,255,.025);
+      font-size: .95rem;
+      transition: border-color .2s, transform .2s;
+    }
+    .services li:hover { border-color: rgba(34,211,238,.45); transform: translateY(-2px); }
+    .services svg {
+      flex: none; width: 34px; height: 34px; padding: 7px;
+      border-radius: 9px;
+      background: rgba(34,211,238,.1);
+      color: var(--cyan);
+    }
+    .lead {
+      margin-top: 2rem;
+      font-size: 1.02rem;
+      line-height: 1.65;
       color: var(--muted);
     }
-    .contact {
-      margin-top: 2.5rem;
-      font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-      font-size: .95rem;
-    }
+    .contact { margin-top: 2rem; }
     .contact a {
-      display: inline-block;
-      color: var(--ink);
+      display: inline-flex; align-items: center; gap: .6rem;
+      font-family: var(--mono);
+      font-size: .95rem;
+      color: var(--bg);
+      background: var(--cyan);
       text-decoration: none;
-      padding: .8rem 1.6rem;
-      border: 1px solid var(--ink);
-      border-radius: 999px;
-      transition: background .2s, color .2s;
+      padding: .85rem 1.5rem;
+      border-radius: 10px;
+      font-weight: 600;
+      box-shadow: 0 0 24px -4px rgba(34,211,238,.6);
+      transition: transform .15s, box-shadow .2s;
     }
     .contact a:hover, .contact a:focus-visible {
-      background: var(--ink);
-      color: var(--paper);
+      transform: translateY(-2px);
+      box-shadow: 0 0 34px -2px rgba(34,211,238,.85);
       outline: none;
     }
+    .contact svg { width: 18px; height: 18px; }
+
     footer {
-      position: relative;
-      text-align: center;
-      padding: 1.5rem;
-      font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-      font-size: .8rem;
+      position: relative; z-index: 1;
+      display: flex; justify-content: space-between; flex-wrap: wrap; gap: .5rem;
+      padding: 1.25rem 1.5rem;
+      font-family: var(--mono);
+      font-size: .75rem;
       color: var(--muted);
-      border-top: 1px solid var(--rule);
+      border-top: 1px solid rgba(255,255,255,.06);
     }
-    @keyframes rise {
-      from { opacity: 0; transform: translateY(12px); }
-      to   { opacity: 1; transform: none; }
+
+    @keyframes rise  { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+    @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: .35; } }
+    @keyframes blink { 50% { opacity: 0; } }
+    @keyframes flow  { to { stroke-dashoffset: -200; } }
+
+    @media (max-width: 520px) {
+      .card { padding: 2.25rem 1.25rem 2rem; }
+      footer { justify-content: center; text-align: center; }
     }
     @media (prefers-reduced-motion: reduce) {
-      .card { animation: none; }
+      .card, .dot, .cursor, .trace { animation: none; }
     }
   </style>
 </head>
 <body>
+  <div class="bg" aria-hidden="true">
+    <svg viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice">
+      <path class="trace" d="M0 160 H320 L380 220 H620" />
+      <path class="trace alt" d="M1440 120 H1120 L1060 180 H860" />
+      <path class="trace" d="M0 720 H260 L330 650 H520" />
+      <path class="trace alt" d="M1440 760 H1180 L1110 690 H940" />
+      <circle class="node" cx="620" cy="220" r="3.5" />
+      <circle class="node" cx="860" cy="180" r="3.5" />
+      <circle class="node" cx="520" cy="650" r="3.5" />
+      <circle class="node" cx="940" cy="690" r="3.5" />
+    </svg>
+  </div>
+
   <main>
     <div class="card">
-      <div class="mark" aria-hidden="true">C</div>
-      <p class="eyebrow">Coming soon</p>
-      <h1>Compendula</h1>
-      <div class="divider" aria-hidden="true"><span>&#10022;</span></div>
-      <p class="lead">Our new website is being put together.<br>Please check back shortly.</p>
-      <p class="contact"><a href="mailto:info@compendula.co.uk">info@compendula.co.uk</a></p>
+      <span class="status"><span class="dot"></span>Site coming online</span>
+      <h1>Compendula<span class="accent">.</span></h1>
+      <p class="tagline">Data Cabling &amp; CCTV Installation<span class="cursor" aria-hidden="true"></span></p>
+
+      <ul class="services" aria-label="Services">
+        <li>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3" y="4" width="18" height="7" rx="1.5"/><path d="M7 7.5h.01M10 7.5h.01M13 7.5h.01"/><path d="M8 11v4M16 11v4M8 15h8M12 15v5"/>
+          </svg>
+          Structured data cabling
+        </li>
+        <li>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3 7l13 -3 2 6 -13 3z"/><path d="M18 9l3 -1v4l-3 1"/><path d="M8 12.5l1 4.5H4v3"/><circle cx="14" cy="7.5" r="1"/>
+          </svg>
+          CCTV systems
+        </li>
+      </ul>
+
+      <p class="lead">Our new website is being put together.<br>In the meantime, get in touch to discuss your project.</p>
+
+      <p class="contact">
+        <a href="mailto:info@compendula.co.uk">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>
+          info@compendula.co.uk
+        </a>
+      </p>
     </div>
   </main>
+
   <footer>
-    &copy; <span id="yr">2026</span> Compendula &middot; compendula.co.uk
+    <span>&copy; <span id="yr">2026</span> Compendula</span>
+    <span>compendula.co.uk</span>
   </footer>
   <script>document.getElementById('yr').textContent = new Date().getFullYear();</script>
 </body>
